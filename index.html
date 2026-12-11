@@ -36,7 +36,7 @@ button.main{background:var(--in);border-color:var(--in);color:var(--bg);font-wei
 .hr select{width:auto}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 .panel h2{font-size:16px;margin:0 0 12px}
-.g{display:grid;gap:10px;margin-bottom:12px}.g4{grid-template-columns:repeat(4,1fr)}
+.g{display:grid;gap:10px;margin-bottom:12px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .slip{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .slip h4{margin:0 0 8px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:4px}
 .ln{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin-bottom:6px;font-size:14px;color:var(--mute)}
@@ -91,6 +91,10 @@ dd.in{color:var(--in)}dd.out{color:var(--bad)}dt.tot,dd.tot{border-top:1px dashe
 .seg input:checked+span{background:var(--pc);color:var(--bg)}.seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .pill{display:inline-block;padding:0 10px;border:1.5px solid var(--pc);border-radius:999px;color:var(--pc);font-size:13px;font-weight:700}
 [hidden]{display:none!important}
+.g>*,.slip>*,.yn>*{min-width:0}
+input[type=month],input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;width:100%;display:block;text-align:left;line-height:1.3}
+input[type=month]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em;margin:0}
+@media (max-width:760px){input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=file]),select{height:46px}}
 textarea{width:100%;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:8px}
 .h3{font-size:14px;margin:18px 0 4px}
 .yn{display:flex;gap:6px;align-items:center}.yn select{width:auto;min-width:110px}
@@ -161,7 +165,7 @@ button[data-act=del],button[data-idel],button[data-bdel]{color:var(--bad);border
 .newit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 14px}
 #dbox{display:inline-flex;gap:8px;flex-wrap:wrap}#dbox[hidden]{display:none}
 #dcode{width:150px}#dname{width:230px}
-@media (max-width:860px){.slip{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.slip{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
