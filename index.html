@@ -91,6 +91,9 @@ dd.in{color:var(--in)}dd.out{color:var(--bad)}dt.tot,dd.tot{border-top:1px dashe
 .seg input:checked+span{background:var(--pc);color:var(--bg)}.seg input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .pill{display:inline-block;padding:0 10px;border:1.5px solid var(--pc);border-radius:999px;color:var(--pc);font-size:13px;font-weight:700}
 [hidden]{display:none!important}
+.seg .x{margin-left:8px;font-weight:700;opacity:.85}
+.newit{gap:8px}.newit input[type=color]{width:44px;height:38px;padding:2px;flex:none}
+#dname{width:210px}
 .g>*,.slip>*,.yn>*{min-width:0}
 input[type=month],input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;width:100%;display:block;text-align:left;line-height:1.3}
 input[type=month]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em;margin:0}
@@ -198,7 +201,7 @@ button[data-act=del],button[data-idel],button[data-bdel]{color:var(--bad);border
 <section id="tb" hidden><div class="panel" id="eb"></div><div id="lb"></div></section>
 <section id="td" hidden><div class="panel" id="ed"></div><div id="ld"></div></section>
 <section id="tv" hidden><div id="lv"></div></section>
-<section id="ts" hidden><div class="panel" id="dm"><h2>資料管理</h2><div class="sub">匯出報表是一份可以離線閱讀的 HTML；備份與匯入用來搬移或救回資料。</div><div class="dmb"><button id="xh">匯出報表 HTML</button><button id="xj">備份（JSON）</button><button id="xi">匯入備份</button><input id="imp" type="file" accept=".json" hidden></div>
+<section id="ts" hidden><div class="panel" id="dmgmt"><h2>資料管理<small style="font-weight:400;color:var(--mute);font-size:12px">　版本 v14</small></h2><div class="sub">匯出報表是一份可以離線閱讀的 HTML；備份與匯入用來搬移或救回資料。</div><div class="dmb"><button id="xh">匯出報表 HTML</button><button id="xj">備份（JSON）</button><button id="xi">匯入備份</button><input id="imp" type="file" accept=".json" hidden></div>
 <h3 class="h3">用文字搬資料（不用傳檔案）</h3>
 <div class="sub">電腦上按「產生備份文字」→ 複製後貼到 LINE（傳給自己或存到 Keep）→ 手機上複製那段文字，貼進下面的框，按「從文字匯入」。匯入是合併，不會蓋掉現有資料。</div>
 <div class="dmb"><button id="t1" class="main">產生備份文字</button></div>
@@ -256,7 +259,7 @@ const TAX=['所得稅'],INS=['勞保費','健保費'],bnet=b=>b.cash-b.tax-b.hi;
 const dl=(a,cls,tot)=>'<dl>'+a.map(([k,v])=>`<dt>${esc(k)}</dt><dd class="${cls||''}">${v}</dd>`).join('')+(tot!=null?`<dt class="tot">合計</dt><dd class="tot ${cls||''}">${tot}</dd>`:'')+'</dl>';
 const preset=()=>[['in','出勤應稅薪資'],['in','實發伙食津貼'],['out','所得稅'],['out','勞保費'],['out','健保費'],['out','職福金'],['out','分期款']].map(([k,n])=>({k,n,a:0}));
 const CF={b:{p:'b',key:'bonus',t:'獎金',types:()=>S.bt.map(i=>i.code).concat(['其他']),amt:'現金獎金',nm:'備註',h:'三節獎金'},
-d:{p:'d',key:'div',t:'股息／獎金',types:()=>S.items.map(i=>i.code).concat([...new Set(S.div.map(x=>x.type))].filter(t=>!S.items.some(i=>i.code===t))),amt:'實際入帳金額',nm:'備註（如：季配、月配、第幾季）',h:'股息與獎金',notax:1}};
+d:{p:'d',key:'div',t:'股息／獎金',types:()=>S.items.filter(i=>!i.off).map(i=>i.code).concat([...new Set(S.div.map(x=>x.type))].filter(t=>!S.items.some(i=>i.code===t))),amt:'實際入帳金額',nm:'備註（如：季配、月配、第幾季）',h:'股息與獎金',notax:1}};
 let tab='tp',year=String(new Date().getFullYear()),yInit=false,rows=preset(),pe=null,pend=null;
 const st={b:null,d:null},RESET={},openY=new Set(),LASTK='income-last';
 let LAST={};try{LAST=JSON.parse(localStorage.getItem(LASTK)||'{}')}catch(e){}
@@ -363,20 +366,22 @@ const SAMPLE=[];
 const ZZ='<svg class="ic" viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true"><path d="M12 2.5 21.5 18c.6 1.2-.1 2.5-1.6 2.5H4.1c-1.5 0-2.2-1.3-1.6-2.5Z" fill="#4C9A2A"/><path d="M12 2.5v18" stroke="#2F6B1B" stroke-width="1"/><path d="M7.2 11.5h9.6M4.8 16h14.4" stroke="#E7C873" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const ICON={'端午':ZZ,'中秋':'🌕','年終':'🧧'},TCOL={'端午':'#3F9B3A','中秋':'#D99A00','年終':'#D2362D','其他':'#7A8C8B'};
 const DICT={'006208':'富邦台50','0052':'富邦科技','00878':'國泰永續高股息','00929':'復華台灣科技優息','00940':'元大台灣價值高息','00713':'元大台灣高息低波','00918':'大華優利高填息30','00915':'凱基優選高股息30','00900':'富邦特選高股息30','00934':'中信成長高股息','00939':'統一台灣高息動能','00936':'台新永續高息中小','00701':'國泰股利精選30','2330':'台積電','2317':'鴻海','2412':'中華電','2881':'富邦金','2882':'國泰金','2884':'玉山金','2886':'兆豐金','2891':'中信金','2892':'第一金'};
-const PAL=['#0E9AA7','#8D6E63','#6A8E23','#C2185B','#3F51B5','#F59E0B','#009688','#7E57C2','#546E7A','#E64A19'];
+const PAL=['#0E9AA7','#8D6E63','#6A8E23','#C2185B','#3F51B5','#F59E0B','#009688','#7E57C2','#546E7A','#E64A19','#1B5E20','#880E4F','#0D47A1','#827717','#6D4C41','#00ACC1','#AB47BC','#43A047'];
+const cdist=(a,b)=>{const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],[r1,g1,b1]=p(a),[r2,g2,b2]=p(b),rm=(r1+r2)/2;return Math.sqrt((2+rm/256)*(r1-r2)**2+4*(g1-g2)**2+(2+(255-rm)/256)*(b1-b2)**2)};
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)};
 const adj=h=>{if(!isDark())return h;const n=parseInt(h.slice(1),16);return'#'+[(n>>16)&255,(n>>8)&255,n&255].map(v=>Math.round(v+(255-v)*.35).toString(16).padStart(2,'0')).join('')};
 const btKey=t=>S.bt.some(i=>i.code===t)?t:'其他',pcol=k=>adj(k==='p1'?'#2B7A78':'#B8527E'),whoPill=k=>`<span class="pill" style="--pc:${pcol(k)}">${esc(ALL.names[k])}</span>`;
 const itOf=code=>S.items.find(i=>i.code===code),tcol=t=>{const x=S.bt.find(i=>i.code===t);return adj(x?x.color:TCOL['其他'])},icol=code=>adj((itOf(code)||{color:'#7A8C8B'}).color);
 const dtext=code=>{const it=itOf(code);return it?(/^\d/.test(it.code)?it.code+' ':'')+it.name:(code==='股利配息'?'股息（未分類）':code)};
-const nextColor=w=>{const A=w==='bt'?S.bt:S.items,u=A.map(i=>i.color);return PAL.find(c=>!u.includes(c))||PAL[A.length%PAL.length]};
+const nextColor=w=>{const used=[...S.items.map(i=>i.color),...S.bt.map(i=>i.color),'#0B6E64','#7A8C8B'];let best=PAL[0],bd=-1;PAL.forEach(c=>{const d=Math.min(...used.map(u=>cdist(c,u)));if(d>bd){bd=d;best=c}});return best};
 const pillOf=(src,t)=>src==='bonus'?`<span class="pill" style="--pc:${tcol(t)}">${ICON[t]?ICON[t]+' ':''}${esc(t)}</span>`:`<span class="pill" style="--pc:${icol(t)}">${esc(dtext(t))}</span>`;
 const gT=p=>document.querySelector('input[name="'+p+'ty"]:checked').value,sT=(p,v)=>{const r=document.querySelector('input[name="'+p+'ty"][value="'+v+'"]');if(r)r.checked=true};
-const segHTML=(c,sel)=>{const ts=c.types();if(!sel||!ts.includes(sel))sel=ts[0];return ts.map(t=>`<label style="--pc:${c.p==='b'?tcol(t):icol(t)}"><input type="radio" name="${c.p}ty" value="${esc(t)}"${t===sel?' checked':''}><span>${c.p==='b'?(ICON[t]?ICON[t]+' ':'')+esc(t):esc(dtext(t))}</span></label>`).join('')};
+let dEdit=false;
+const segHTML=(c,sel)=>{let ts=c.types();if(sel&&!ts.includes(sel)&&(itOf(sel)||S.bt.some(i=>i.code===sel)))ts=ts.concat(sel);if(!sel||!ts.includes(sel))sel=ts[0];return ts.map(t=>`<label style="--pc:${c.p==='b'?tcol(t):icol(t)}"><input type="radio" name="${c.p}ty" value="${esc(t)}"${t===sel?' checked':''}><span>${c.p==='b'?(ICON[t]?ICON[t]+' ':'')+esc(t):esc(dtext(t))}${c.p==='d'&&dEdit&&itOf(t)?`<b class="x" data-arch="${esc(t)}" title="移除這個項目">✕</b>`:''}</span></label>`).join('')};
 function rebuildSeg(){['b','d'].forEach(p=>{const el=$(p+'seg');if(!el)return;const r=document.querySelector('input[name="'+p+'ty"]:checked');el.innerHTML=segHTML(CF[p],r&&r.value)})}
 const entryForm=c=>{const p=c.p,A='class="amt" inputmode="decimal" autocomplete="off"';return`<h2 id="${p}t">新增${c.t}</h2>
 <div class="seg" id="${p}seg" role="radiogroup" aria-label="類型">${segHTML(c)}</div>
-${p==='d'?`<div class="newit"><button type="button" id="dadd">＋ 新增股票代號</button><span id="dbox" hidden><input id="dcode" placeholder="代號，如 00878" autocomplete="off"><input id="dname" placeholder="中文名稱（自動帶入，可修改）" autocomplete="off"><button type="button" id="dok" class="main">加入</button></span><span class="msg" id="dnm" role="status"></span></div>`:''}
+${p==='d'?`<div class="newit"><button type="button" id="dadd">＋ 新增股票代號</button><button type="button" id="dedit">－ 移除項目</button><span id="dbox" hidden><input id="dcode" placeholder="代號，如 00878" autocomplete="off"><input id="dname" placeholder="中文名稱（自動帶入，可修改）" autocomplete="off"><input type="color" id="dcol" title="項目顏色（已自動挑一個和現有項目不同的）" aria-label="項目顏色"><button type="button" id="dok" class="main">加入</button></span><span class="msg" id="dnm" role="status"></span></div>`:''}
 <div class="g g4"><label class="f">發放年月<input id="${p}m" type="month"></label><label class="f">銀行入帳日<input id="${p}d" type="date"></label><label class="f" style="grid-column:span 2">${c.nm}<input id="${p}n"></label></div>
 <div class="hint" style="margin:-4px 0 10px">入帳日會依發放年月自動帶入該月 1 日（灰色字），請改成實際入帳日；不改的話不會儲存入帳日。</div>
 <div class="g g4"><label class="f">${c.amt}<input id="${p}c" ${A}></label>${c.notax?'':`<label class="f">代扣稅額<input id="${p}x" ${A}></label><label class="f">代扣健保補充保費<input id="${p}h" ${A}></label><div class="f">入帳金額<b class="big" id="${p}N">0</b></div>`}</div>
@@ -392,14 +397,27 @@ function wire(c){const p=c.p,g=i=>$(p+i),tx=!c.notax;
     if(p==='b'&&!st.b)sT('b',guess(ym))}));
   ['input','change'].forEach(ev=>g('d').addEventListener(ev,()=>{g('d').dataset.auto='';g('d').classList.remove('auto')}));
   if(p==='d'){
-    $('dadd').onclick=()=>{$('dbox').hidden=!$('dbox').hidden;if(!$('dbox').hidden)$('dcode').focus()};
+    const dmsg=(t,ok)=>{$('dnm').textContent=t;$('dnm').style.color=ok?'var(--in)':''};
+    $('dadd').onclick=()=>{$('dbox').hidden=!$('dbox').hidden;if(!$('dbox').hidden){$('dcol').value=nextColor();$('dcode').focus()}};
+    $('dedit').onclick=()=>{dEdit=!dEdit;$('dedit').textContent=dEdit?'完成':'－ 移除項目';rebuildSeg()};
     $('dcode').oninput=()=>{const code=$('dcode').value.trim().toUpperCase(),nm=(itOf(code)||{}).name||DICT[code];
       if(nm){$('dname').value=nm;$('dname').dataset.auto=1}else if($('dname').dataset.auto){$('dname').value='';delete $('dname').dataset.auto}};
     $('dname').oninput=()=>{delete $('dname').dataset.auto};
-    $('dok').onclick=()=>{const code=$('dcode').value.trim().toUpperCase(),name=$('dname').value.trim();if(!code){$('dnm').textContent='請輸入股票代號。';return}
-      if(!itOf(code)){S.items.push({code,name:name||code,color:nextColor()});persist()}
-      $('dcode').value='';$('dname').value='';delete $('dname').dataset.auto;$('dbox').hidden=true;$('dnm').textContent='';
-      $('dseg').innerHTML=segHTML(c,code);render()}}
+    const addItem=()=>{try{const code=$('dcode').value.trim().toUpperCase(),name=$('dname').value.trim();
+      if(!code){dmsg('請先輸入股票代號。');return}
+      let it=itOf(code),note;
+      if(it){if(it.off){delete it.off;note='已把「'+dtext(code)+'」放回選項。'}else note='「'+dtext(code)+'」已經在選項裡，已幫你選好。'}
+      else{it={code,name:name||DICT[code]||code,color:$('dcol').value||nextColor()};S.items.push(it);note='已加入「'+dtext(code)+'」。'}
+      persist();$('dcode').value='';$('dname').value='';delete $('dname').dataset.auto;$('dbox').hidden=true;
+      $('dseg').innerHTML=segHTML(c,code);render();dmsg(note,true);
+      const lb=document.querySelector('input[name="dty"][value="'+code+'"]');if(lb&&lb.closest('label'))lb.closest('label').scrollIntoView({block:'nearest'})}
+      catch(e){dmsg('加入失敗：'+(e&&e.message||e))}};
+    $('dok').onclick=addItem;
+    ['dcode','dname'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();addItem()}}));
+    $('dseg').addEventListener('click',e=>{const x=e.target.closest('[data-arch]');if(!x)return;e.preventDefault();e.stopPropagation();
+      const code=x.dataset.arch,it=ALL[VW].items.find(i=>i.code===code);if(!it)return;it.off=true;persist();render();
+      toast('已移除「'+dtext(code)+'」，歷史紀錄仍保留',()=>{delete it.off;persist();render()})});
+  }
   const reset=()=>{st[p]=null;['m','d','n','c'].concat(tx?['x','h']:[]).forEach(i=>g(i).value='');g('d').dataset.auto='';g('d').classList.remove('auto');g('d').min='';g('d').max='';sT(p,c.types()[0]);g('t').textContent='新增'+c.t;g('s').textContent='儲存';g('k').hidden=true;calcB()};
   const carry=()=>{st[p]=null;setAuto();g('t').textContent='新增'+c.t;g('s').textContent='儲存';g('k').hidden=true;calcB()};
   g('k').onclick=()=>{reset();g('g').textContent=''};
@@ -420,7 +438,7 @@ function wire(c){const p=c.p,g=i=>$(p+i),tx=!c.notax;
       else{pend=key;render();setTimeout(()=>{if(pend===key){pend=null;render()}},3000)}return}
     if(a==='load'){SAMPLE.forEach(s=>S.bonus.push({id:uid(),n:'',...s}));persist();return render()}
     const r=S[c.key].find(x=>x.id===id);
-    if(a==='edit'&&r){st[p]=id;g('m').value=r.ym;sT(p,r.type);g('d').value=r.date||'';g('d').dataset.auto='';g('d').classList.remove('auto');setRange(r.ym);g('n').value=r.n||'';g('c').value=n0(tx?r.cash:bnet(r));
+    if(a==='edit'&&r){st[p]=id;g('m').value=r.ym;if(p==='d'&&!document.querySelector('input[name="dty"][value="'+r.type+'"]'))$('dseg').innerHTML=segHTML(c,r.type);sT(p,r.type);g('d').value=r.date||'';g('d').dataset.auto='';g('d').classList.remove('auto');setRange(r.ym);g('n').value=r.n||'';g('c').value=n0(tx?r.cash:bnet(r));
       if(tx){g('x').value=r.tax?n0(r.tax):'';g('h').value=r.hi?n0(r.hi):''}
       g('t').textContent='編輯'+c.t;g('s').textContent='更新';g('k').hidden=false;calcB();window.scrollTo({top:0,behavior:'smooth'})}});
   RESET[p]=reset;reset()}
@@ -492,7 +510,9 @@ function render(){
 function renderSettings(){const el=$('ls'),ae=document.activeElement;if(ae&&el.contains(ae)&&ae.tagName==='INPUT')return;
   const N=ALL.names;
   let h='';const who='';
-  h+=`<div class="panel"><h2>股息項目${who}</h2><div class="sub">可改顏色與名稱，代號不能改。圖表與列表會立即套用新顏色。要新增代號，請到「股息與獎金」頁。</div>`+S.items.map(i=>`<div class="mrow"><input type="color" data-ik="${esc(i.code)}" value="${i.color}" aria-label="顏色"><b>${esc(i.code)}</b><input data-in="${esc(i.code)}" value="${esc(i.name)}" aria-label="名稱"><button data-idel="${esc(i.code)}">${pend==='i'+i.code?'再按一次刪除':'刪除'}</button></div>`).join('')+'</div>';
+  const act=S.items.filter(i=>!i.off),off=S.items.filter(i=>i.off);
+  h+=`<div class="panel"><h2>股息項目${who}</h2><div class="sub">可改顏色與名稱，代號不能改。賣掉不再記錄的項目，按「移除」就會從選項消失，歷史紀錄與圖表都會保留。要新增代號，請到「股息與獎金」頁。</div>`+act.map(i=>`<div class="mrow"><input type="color" data-ik="${esc(i.code)}" value="${i.color}" aria-label="顏色"><b>${esc(i.code)}</b><input data-in="${esc(i.code)}" value="${esc(i.name)}" aria-label="名稱"><button data-ioff="${esc(i.code)}">移除</button></div>`).join('')+'</div>';
+  if(off.length)h+=`<div class="panel"><h2>已移除的項目</h2><div class="sub">不會出現在選項裡；有紀錄的歷史資料仍然保留。</div>`+off.map(i=>`<div class="mrow"><span class="dot" style="--pc:${esc(i.color)}"></span><b>${esc(i.code)}</b><span class="mute" style="flex:1">${esc(i.name)}</span><button data-ion="${esc(i.code)}">恢復</button><button data-idel="${esc(i.code)}">${pend==='i'+i.code?'再按一次刪除':'刪除'}</button></div>`).join('')+'</div>';
   h+=`<div class="panel"><h2>獎金類型${who}</h2><div class="sub">端午、中秋、年終是預設，只能改顏色；其他類型可以自己新增、改名、刪除。</div>`+S.bt.map(i=>{const d=DEFBT.includes(i.code);return`<div class="mrow"><input type="color" data-bk="${esc(i.code)}" value="${i.color}" aria-label="顏色">${d?`<b>${ICON[i.code]||''} ${esc(i.code)}</b><span class="mute">預設</span>`:`<input data-bn="${esc(i.code)}" value="${esc(i.code)}" aria-label="名稱"><button data-bdel="${esc(i.code)}">${pend==='b'+i.code?'再按一次刪除':'刪除'}</button>`}</div>`}).join('')+
   `<div class="mrow"><input type="color" id="bnewc" value="${nextColor('bt')}" aria-label="新類型顏色"><input id="bnew" placeholder="新類型名稱，如 績效獎金"><button id="badd" class="main">新增</button></div></div><div class="msg" id="smsg" role="status"></div>`;
   el.innerHTML=h}
@@ -508,6 +528,8 @@ $('ls').addEventListener('change',e=>{const t=e.target,d=t.dataset;
     S.bonus.forEach(x=>{if(x.type===it.code)x.type=nv});it.code=nv;persist();render()}});
 $('ls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   const twice=(key,fn)=>{if(pend===key){pend=null;fn();persist();render()}else{pend=key;renderSettings();setTimeout(()=>{if(pend===key){pend=null;renderSettings()}},3000)}};
+  if(d.ioff){const it=itOf(d.ioff);if(it){it.off=true;persist();render();toast('已移除「'+dtext(d.ioff)+'」，歷史紀錄仍保留',()=>{delete it.off;persist();render()})}return}
+  if(d.ion){const it=itOf(d.ion);if(it){delete it.off;persist();render()}return}
   if(d.idel){const n=S.div.filter(x=>x.type===d.idel).length;if(n)return msgS('「'+d.idel+'」還有 '+n+' 筆紀錄在使用，請先修改或刪除那些紀錄。');twice('i'+d.idel,()=>{S.items=S.items.filter(i=>i.code!==d.idel)})}
   if(d.bdel){const n=S.bonus.filter(x=>x.type===d.bdel).length;if(n)return msgS('「'+d.bdel+'」還有 '+n+' 筆紀錄在使用，請先修改或刪除那些紀錄。');twice('b'+d.bdel,()=>{S.bt=S.bt.filter(i=>i.code!==d.bdel)})}
   if(b.id==='badd'){const nv=$('bnew').value.trim();if(!nv||nv==='其他'||S.bt.some(i=>i.code===nv))return msgS('請輸入不重複的名稱（不能叫「其他」）。');
