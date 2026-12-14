@@ -94,6 +94,15 @@ dd.in{color:var(--in)}dd.out{color:var(--bad)}dt.tot,dd.tot{border-top:1px dashe
 .seg .x{margin-left:8px;font-weight:700;opacity:.85}
 .newit{gap:8px}.newit input[type=color]{width:44px;height:38px;padding:2px;flex:none}
 #dname{width:210px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pick{position:relative;flex:1 1 100%}
+.pick .pdot{position:absolute;left:14px;top:50%;width:14px;height:14px;border-radius:50%;background:var(--pc);transform:translateY(-50%);pointer-events:none}
+.pick select{padding-left:38px;font-weight:700;height:48px;border:2px solid var(--pc);border-radius:12px;font-size:16px}
+.linkbtn{border:0;background:none;color:var(--in);padding:4px 0;min-height:0;text-decoration:underline;font-size:13px}
+.notebox{margin:4px 0 6px}
+.mgr{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:12px}
+.mv{display:flex;gap:4px}.mv button{padding:0;width:34px;min-height:36px!important}
+.item{cursor:pointer}.item .it-b{display:none}.item.open .it-b{display:flex}.item.open{border-color:var(--in)}
 .g>*,.slip>*,.yn>*{min-width:0}
 input[type=month],input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;width:100%;display:block;text-align:left;line-height:1.3}
 input[type=month]::-webkit-date-and-time-value,input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em;margin:0}
@@ -201,7 +210,7 @@ button[data-act=del],button[data-idel],button[data-bdel]{color:var(--bad);border
 <section id="tb" hidden><div class="panel" id="eb"></div><div id="lb"></div></section>
 <section id="td" hidden><div class="panel" id="ed"></div><div id="ld"></div></section>
 <section id="tv" hidden><div id="lv"></div></section>
-<section id="ts" hidden><div class="panel" id="dmgmt"><h2>資料管理<small style="font-weight:400;color:var(--mute);font-size:12px">　版本 v16</small></h2><div class="sub">匯出報表是一份可以離線閱讀的 HTML；備份與匯入用來搬移或救回資料。</div><div class="dmb"><button id="xh">匯出報表 HTML</button><button id="xj">備份（JSON）</button><button id="xi">匯入備份</button><input id="imp" type="file" accept=".json" hidden></div>
+<section id="ts" hidden><div class="panel" id="dmgmt"><h2>資料管理<small style="font-weight:400;color:var(--mute);font-size:12px">　版本 v17</small></h2><div class="sub">匯出報表是一份可以離線閱讀的 HTML；備份與匯入用來搬移或救回資料。</div><div class="dmb"><button id="xh">匯出報表 HTML</button><button id="xj">備份（JSON）</button><button id="xi">匯入備份</button><input id="imp" type="file" accept=".json" hidden></div>
 <h3 class="h3">用文字搬資料（不用傳檔案）</h3>
 <div class="sub">電腦上按「產生備份文字」→ 複製後貼到 LINE（傳給自己或存到 Keep）→ 手機上複製那段文字，貼進下面的框，按「從文字匯入」。匯入是合併，不會蓋掉現有資料。</div>
 <div class="dmb"><button id="t1" class="main">產生備份文字</button></div>
@@ -262,6 +271,7 @@ const CF={b:{p:'b',key:'bonus',t:'獎金',types:()=>S.bt.map(i=>i.code).concat([
 d:{p:'d',key:'div',t:'股息／獎金',types:()=>S.items.filter(i=>!i.off).map(i=>i.code).concat([...new Set(S.div.map(x=>x.type))].filter(t=>!S.items.some(i=>i.code===t))),amt:'實際入帳金額',nm:'備註（如：季配、月配、第幾季）',h:'股息與獎金',notax:1}};
 let tab='tp',year=String(new Date().getFullYear()),yInit=false,rows=preset(),pe=null,pend=null;
 const st={b:null,d:null},RESET={},openY=new Set(),LASTK='income-last';
+let openCard=null;
 let LAST={};try{LAST=JSON.parse(localStorage.getItem(LASTK)||'{}')}catch(e){}
 const setLast=id=>{LAST[VW]=id;try{localStorage.setItem(LASTK,JSON.stringify(LAST))}catch(e){}};
 const srcRec=()=>S.pay.find(r=>r.id===LAST[VW])||latest();
@@ -300,8 +310,9 @@ function unionAll(R,L){const U=fixAll(R);['p1','p2'].forEach(k=>{['pay','bonus',
 $('tabs').onclick=e=>{const tb=e.target.closest('button'),t=tb&&tb.dataset.tab;if(!t)return;tab=t;
   ['tp','tb','td','tv','tc','ts'].forEach(id=>$(id).hidden=id!==t);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));render()};
-function defMonth(L){const cur=new Date().toISOString().slice(0,7);if(year==='all'||year===cur.slice(0,4))return cur;
-  const m=L.filter(x=>x.startsWith(year)).sort().pop();if(!m)return year+'-01';const n=nextM(m);return n.startsWith(year)?n:m}
+function defMonth(L){const cur=new Date().toISOString().slice(0,7);
+  if(year==='all'||year===cur.slice(0,4)){const mx=[...L].sort().pop();return mx?nextM(mx):cur}
+  const mx=L.filter(x=>x.startsWith(year)).sort().pop();if(!mx)return year+'-01';const n=nextM(mx);return n.startsWith(year)?n:mx}
 function setYear(v){year=v;if(v==='all')allYears().forEach(y=>openY.add(y));else openY.add(v);if(pe===null)$('pm').value=defMonth(S.pay.map(r=>r.month));render()}
 function stepYear(d){if(year==='all')return setYear(allYears()[0]||String(new Date().getFullYear()));setYear(String(+year+d))}
 $('year').onchange=e=>setYear(e.target.value);$('yp').onclick=()=>stepYear(-1);$('yn').onclick=()=>stepYear(1);
@@ -375,17 +386,27 @@ const itOf=code=>S.items.find(i=>i.code===code),tcol=t=>{const x=S.bt.find(i=>i.
 const dtext=code=>{const it=itOf(code);return it?(/^\d/.test(it.code)?it.code+' ':'')+it.name:(code==='股利配息'?'股息（未分類）':code)};
 const nextColor=w=>{const used=[...S.items.map(i=>i.color),...S.bt.map(i=>i.color),'#0B6E64','#7A8C8B'];let best=PAL[0],bd=-1;PAL.forEach(c=>{const d=Math.min(...used.map(u=>cdist(c,u)));if(d>bd){bd=d;best=c}});return best};
 const pillOf=(src,t)=>src==='bonus'?`<span class="pill" style="--pc:${tcol(t)}">${ICON[t]?ICON[t]+' ':''}${esc(t)}</span>`:`<span class="pill" style="--pc:${icol(t)}">${esc(dtext(t))}</span>`;
-const gT=p=>document.querySelector('input[name="'+p+'ty"]:checked').value,sT=(p,v)=>{const r=document.querySelector('input[name="'+p+'ty"][value="'+v+'"]');if(r)r.checked=true};
-let dEdit=false;
-const segHTML=(c,sel)=>{let ts=c.types();if(sel&&st[c.p]&&!ts.includes(sel)&&(itOf(sel)||S.bt.some(i=>i.code===sel)))ts=ts.concat(sel);if(!sel||!ts.includes(sel))sel=ts[0];return ts.map(t=>`<label style="--pc:${c.p==='b'?tcol(t):icol(t)}"><input type="radio" name="${c.p}ty" value="${esc(t)}"${t===sel?' checked':''}><span>${c.p==='b'?(ICON[t]?ICON[t]+' ':'')+esc(t):esc(dtext(t))}${c.p==='d'&&dEdit&&itOf(t)?`<b class="x" data-arch="${esc(t)}" title="移除這個項目">✕</b>`:''}</span></label>`).join('')};
-function rebuildSeg(){['b','d'].forEach(p=>{const el=$(p+'seg');if(!el)return;const r=document.querySelector('input[name="'+p+'ty"]:checked');el.innerHTML=segHTML(CF[p],r&&r.value)})}
+const gT=p=>{const s=document.getElementById(p+'sel');if(s)return s.value;const r=document.querySelector('input[name="'+p+'ty"]:checked');if(!r)throw new Error('no type');return r.value};
+const sT=(p,v)=>{const s=document.getElementById(p+'sel');if(s){if([...s.options].some(o=>o.value===v))s.value=v}else{const r=document.querySelector('input[name="'+p+'ty"][value="'+v+'"]');if(r)r.checked=true}updTy(p)};
+const updTy=p=>{const c=CF[p],el=$(p+'cl');if(!el)return;let t=null;try{t=gT(p)}catch(e){}
+  const sl=$('dsel');if(p==='d'&&sl&&sl.selectedOptions[0])sl.parentElement.style.setProperty('--pc',sl.selectedOptions[0].dataset.c);
+  el.innerHTML=esc(c.amt)+(t?` <b style="color:${p==='b'?tcol(t):icol(t)}">・${esc(p==='b'?t:dtext(t))}</b>`:'')};
+const pickMode=()=>{try{return localStorage.getItem('income-pick')||'select'}catch(e){return'select'}};
+const setPick=m=>{try{localStorage.setItem('income-pick',m)}catch(e){}rebuildSeg();render()};
+const pickHTML=()=>`<div class="sw">${[['select','下拉選單'],['pills','大按鈕']].map(([k,n])=>`<button data-pm="${k}" class="${pickMode()===k?'on':''}">${n}</button>`).join('')}</div>`;
+const segHTML=(c,sel)=>{let ts=c.types();if(sel&&st[c.p]&&!ts.includes(sel)&&(itOf(sel)||S.bt.some(i=>i.code===sel)))ts=ts.concat(sel);if(!sel||!ts.includes(sel))sel=ts[0];
+  if(c.p==='d'&&pickMode()==='select')return`<div class="pick" style="--pc:${icol(sel)}"><i class="pdot"></i><select id="dsel" aria-label="股息項目">${ts.map(t=>`<option value="${esc(t)}" data-c="${icol(t)}"${t===sel?' selected':''}>${esc(dtext(t))}</option>`).join('')}</select></div>`;
+  return ts.map(t=>`<label style="--pc:${c.p==='b'?tcol(t):icol(t)}"><input type="radio" name="${c.p}ty" value="${esc(t)}"${t===sel?' checked':''}><span>${c.p==='b'?(ICON[t]?ICON[t]+' ':'')+esc(t):esc(dtext(t))}</span></label>`).join('')};
+function rebuildSeg(){['b','d'].forEach(p=>{const el=$(p+'seg');if(!el)return;let cur=null;try{cur=gT(p)}catch(e){}el.innerHTML=segHTML(CF[p],cur);updTy(p)})}
 const entryForm=c=>{const p=c.p,A='class="amt" inputmode="decimal" autocomplete="off"';return`<h2 id="${p}t">新增${c.t}</h2>
-<div class="seg" id="${p}seg" role="radiogroup" aria-label="類型">${segHTML(c)}</div>
-${p==='d'?`<div class="newit"><button type="button" id="dadd">＋ 新增股票代號</button><button type="button" id="dedit">－ 移除項目</button><span id="dbox" hidden><input id="dcode" placeholder="代號，如 00878" autocomplete="off"><input id="dname" placeholder="中文名稱（自動帶入，可修改）" autocomplete="off"><input type="color" id="dcol" title="項目顏色（已自動挑一個和現有項目不同的）" aria-label="項目顏色"><button type="button" id="dok" class="main">加入</button></span><span class="msg" id="dnm" role="status"></span></div>`:''}
-<div class="g g4"><label class="f">發放年月<input id="${p}m" type="month"></label><label class="f">銀行入帳日<input id="${p}d" type="date"></label><label class="f" style="grid-column:span 2">${c.nm}<input id="${p}n"></label></div>
+<div class="f" style="margin-bottom:6px">${p==='d'?'項目':'類型'}</div>
+<div class="seg" id="${p}seg" role="group" aria-label="${p==='d'?'項目':'類型'}">${segHTML(c)}</div>
+${p==='d'?`<div class="newit"><button type="button" id="dadd">＋ 新增股票代號</button><button type="button" id="dedit">⚙ 管理項目</button><span id="dbox" hidden><input id="dcode" placeholder="代號，如 00878" autocomplete="off"><input id="dname" placeholder="中文名稱（自動帶入，可修改）" autocomplete="off"><input type="color" id="dcol" title="項目顏色（已自動挑一個和現有項目不同的）" aria-label="項目顏色"><button type="button" id="dok" class="main">加入</button></span><span class="msg" id="dnm" role="status"></span></div><div id="dmgr" class="mgr" hidden></div>`:''}
+<div class="g g2"><label class="f">發放年月<input id="${p}m" type="month"></label><label class="f">銀行入帳日<input id="${p}d" type="date"></label></div>
 <div class="hint" style="margin:-4px 0 10px">入帳日會依發放年月自動帶入該月 1 日（灰色字），請改成實際入帳日；不改的話不會儲存入帳日。</div>
-<div class="g g4"><label class="f">${c.amt}<input id="${p}c" ${A}></label>${c.notax?'':`<label class="f">代扣稅額<input id="${p}x" ${A}></label><label class="f">代扣健保補充保費<input id="${p}h" ${A}></label><div class="f">入帳金額<b class="big" id="${p}N">0</b></div>`}</div>
-<div style="display:flex;gap:8px;align-items:center"><button class="main" id="${p}s">儲存</button><button id="${p}k" hidden>取消編輯</button><span class="msg" id="${p}g" role="status"></span></div>`};
+<div class="g g4"><label class="f"><span id="${p}cl">${c.amt}</span><input id="${p}c" ${A}></label>${c.notax?'':`<label class="f">代扣稅額<input id="${p}x" ${A}></label><label class="f">代扣健保補充保費<input id="${p}h" ${A}></label><div class="f">入帳金額<b class="big" id="${p}N">0</b></div>`}</div>
+<div class="notebox"><button type="button" class="linkbtn" id="${p}nb">＋ 加備註（選填）</button><label class="f" id="${p}nw" hidden>備註（選填）<input id="${p}n"></label></div>
+<div style="display:flex;gap:8px;align-items:center;margin-top:10px"><button class="main" id="${p}s">儲存</button><button id="${p}k" hidden>取消編輯</button><span class="msg" id="${p}g" role="status"></span></div>`};
 function wire(c){const p=c.p,g=i=>$(p+i),tx=!c.notax;
   const calcB=()=>{if(tx)g('N').textContent=fmt(num(p+'c')-num(p+'x')-num(p+'h'))};
   if(tx)['c','x','h'].forEach(i=>g(i).oninput=calcB);
@@ -396,10 +417,13 @@ function wire(c){const p=c.p,g=i=>$(p+i),tx=!c.notax;
     else{const dy=+dt.value.slice(0,4),my=+ym.slice(0,4);if(dy!==my&&!(dy===my+1&&+ym.slice(5)>=11))dt.value=my+dt.value.slice(4)}
     if(p==='b'&&!st.b)sT('b',guess(ym))}));
   ['input','change'].forEach(ev=>g('d').addEventListener(ev,()=>{g('d').dataset.auto='';g('d').classList.remove('auto')}));
+  g('seg').addEventListener('change',()=>updTy(p));
+  const showNote=on=>{g('nw').hidden=!on;g('nb').hidden=on};
+  g('nb').onclick=()=>{showNote(true);g('n').focus()};
   if(p==='d'){
     const dmsg=(t,ok)=>{$('dnm').textContent=t;$('dnm').style.color=ok?'var(--in)':''};
     $('dadd').onclick=()=>{$('dbox').hidden=!$('dbox').hidden;if(!$('dbox').hidden){$('dcol').value=nextColor();$('dcode').focus()}};
-    $('dedit').onclick=()=>{dEdit=!dEdit;$('dedit').textContent=dEdit?'完成':'－ 移除項目';rebuildSeg()};
+    $('dedit').onclick=()=>{const m=$('dmgr');m.hidden=!m.hidden;$('dedit').textContent=m.hidden?'⚙ 管理項目':'完成';renderDmgr()};
     $('dcode').oninput=()=>{const code=$('dcode').value.trim().toUpperCase(),nm=(itOf(code)||{}).name||DICT[code];
       if(nm){$('dname').value=nm;$('dname').dataset.auto=1}else if($('dname').dataset.auto){$('dname').value='';delete $('dname').dataset.auto}};
     $('dname').oninput=()=>{delete $('dname').dataset.auto};
@@ -409,28 +433,29 @@ function wire(c){const p=c.p,g=i=>$(p+i),tx=!c.notax;
       if(it){if(it.off){delete it.off;note='已把「'+dtext(code)+'」放回選項。'}else note='「'+dtext(code)+'」已經在選項裡，已幫你選好。'}
       else{it={code,name:name||DICT[code]||code,color:$('dcol').value||nextColor()};S.items.push(it);note='已加入「'+dtext(code)+'」。'}
       persist();$('dcode').value='';$('dname').value='';delete $('dname').dataset.auto;$('dbox').hidden=true;
-      $('dseg').innerHTML=segHTML(c,code);render();dmsg(note,true);
-      const lb=document.querySelector('input[name="dty"][value="'+code+'"]');if(lb&&lb.closest('label'))lb.closest('label').scrollIntoView({block:'nearest'})}
+      $('dseg').innerHTML=segHTML(c,code);updTy('d');render();dmsg(note,true)}
       catch(e){dmsg('加入失敗：'+(e&&e.message||e))}};
     $('dok').onclick=addItem;
     ['dcode','dname'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();addItem()}}));
-    $('dseg').addEventListener('click',e=>{const x=e.target.closest('[data-arch]');if(!x)return;e.preventDefault();e.stopPropagation();
-      const code=x.dataset.arch,it=ALL[VW].items.find(i=>i.code===code);if(!it)return;if(st.d&&gT('d')===code){toast('正在編輯這個項目的紀錄，請先儲存或取消編輯，再移除它');return}it.off=true;persist();render();
-      toast('已移除「'+dtext(code)+'」，歷史紀錄仍保留',()=>{delete it.off;persist();render()})});
   }
-  const reset=()=>{st[p]=null;['m','d','n','c'].concat(tx?['x','h']:[]).forEach(i=>g(i).value='');g('d').dataset.auto='';g('d').classList.remove('auto');g('d').min='';g('d').max='';sT(p,c.types()[0]);g('t').textContent='新增'+c.t;g('s').textContent='儲存';g('k').hidden=true;calcB()};
-  const carry=()=>{st[p]=null;setAuto();g('t').textContent='新增'+c.t;g('s').textContent='儲存';g('k').hidden=true;calcB()};
+  const reset=()=>{st[p]=null;['m','d','n','c'].concat(tx?['x','h']:[]).forEach(i=>g(i).value='');g('d').dataset.auto='';g('d').classList.remove('auto');g('d').min='';g('d').max='';showNote(false);sT(p,c.types()[0]);g('t').textContent='新增'+c.t;g('s').textContent='儲存';g('k').hidden=true;calcB()};
+  const carry=()=>{st[p]=null;g('n').value='';showNote(false);setAuto();g('t').textContent='新增'+c.t;g('s').textContent='儲存';g('k').hidden=true;calcB()};
+  const keep=(ym,ty)=>{reset();g('m').value=ym;sT(p,ty);setAuto();calcB()};
   g('k').onclick=()=>{reset();g('g').textContent=''};
   g('s').onclick=()=>{const ym=g('m').value;if(!ym||!num(p+'c')){g('g').textContent='請填入發放年月與金額。';return}
+    let ty='';try{ty=gT(p)}catch(e){}if(!ty){g('g').textContent='請先選擇'+(p==='d'?'項目':'類型')+'。';return}
     const dt=g('d'),dv=dt.dataset.auto==='1'?'':dt.value;
-    const rec={id:st[p]||uid(),ym,type:gT(p),date:dv,n:g('n').value.trim(),cash:num(p+'c'),tax:tx?num(p+'x'):0,hi:tx?num(p+'h'):0};
+    const rec={id:st[p]||uid(),ym,type:ty,date:dv,n:g('n').value.trim(),cash:num(p+'c'),tax:tx?num(p+'x'):0,hi:tx?num(p+'h'):0};
     if(rec.tax+rec.hi>rec.cash){g('g').textContent='代扣金額（'+n0(rec.tax+rec.hi)+'）比領到的金額還大，請確認。';return}
     if(S[c.key].some(x=>x.id!==rec.id&&x.ym===rec.ym&&x.type===rec.type&&x.cash===rec.cash&&(x.date||'')===rec.date&&(x.n||'')===rec.n)){g('g').textContent='這筆已經存在（月份、項目、金額、入帳日都相同）。';return}
     if(dv){const n1=nextM(ym),hiD=n1+'-'+String(new Date(+n1.slice(0,4),+n1.slice(5),0).getDate()).padStart(2,'0');
       if((dv<ym+'-01'||dv>hiD)&&!okTwice('d|'+p+ym+dv,g('g'),'入帳日 '+dv+' 不在發放年月（'+ym+'）的當月或下個月'))return}
-    warnK=null;const wasEdit=!!st[p];S[c.key]=S[c.key].filter(b=>b.id!==rec.id);S[c.key].push(rec);year=ym.slice(0,4);openY.add(year);persist();if(wasEdit)reset();else carry();
-    g('g').textContent=wasEdit?'已更新。':'已儲存。已保留這筆的內容，改月份、項目或金額就能繼續新增。';render()};
-  $('l'+p).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+    warnK=null;const wasEdit=!!st[p];S[c.key]=S[c.key].filter(b=>b.id!==rec.id);S[c.key].push(rec);year=ym.slice(0,4);openY.add(year);openCard=null;persist();
+    if(wasEdit)keep(ym,rec.type);else carry();
+    g('g').textContent=wasEdit?'已更新。表單停在同一個月份，可以繼續修改其他筆。':'已儲存。已保留月份、項目和金額（備註不保留），改一改就能繼續新增。';render()};
+  $('l'+p).addEventListener('click',e=>{const b=e.target.closest('button');
+    if(!b){const card=e.target.closest('.item');if(card&&card.dataset.cid){const id=card.dataset.cid;openCard=openCard===id?null:id;document.querySelectorAll('#l'+p+' .item').forEach(x=>x.classList.toggle('open',x.dataset.cid===openCard))}return}
+    const a=b.dataset.act,id=b.dataset.id;
     if(a==='del')return del(c.key,id,b);
     if(a==='dedupe'){const y=b.dataset.y,key='dd'+c.key+y;
       if(pend===key){const L=S[c.key].filter(x=>y==='all'||x.ym.startsWith(y)),ids=new Set(dupIds(L)),gone=S[c.key].filter(x=>ids.has(x.id)),who=VW;
@@ -438,9 +463,11 @@ function wire(c){const p=c.p,g=i=>$(p+i),tx=!c.notax;
       else{pend=key;render();setTimeout(()=>{if(pend===key){pend=null;render()}},3000)}return}
     if(a==='load'){SAMPLE.forEach(s=>S.bonus.push({id:uid(),n:'',...s}));persist();return render()}
     const r=S[c.key].find(x=>x.id===id);
-    if(a==='edit'&&r){st[p]=id;g('m').value=r.ym;if(p==='d'&&!document.querySelector('input[name="dty"][value="'+r.type+'"]'))$('dseg').innerHTML=segHTML(c,r.type);sT(p,r.type);g('d').value=r.date||'';g('d').dataset.auto='';g('d').classList.remove('auto');setRange(r.ym);g('n').value=r.n||'';g('c').value=n0(tx?r.cash:bnet(r));
+    if(a==='edit'&&r){st[p]=id;openCard=null;g('seg').innerHTML=segHTML(c,r.type);sT(p,r.type);g('m').value=r.ym;setRange(r.ym);const dt=g('d');
+      if(r.date){dt.value=r.date;dt.dataset.auto='';dt.classList.remove('auto')}else{dt.value=r.ym+'-01';dt.dataset.auto='1';dt.classList.add('auto')}
+      g('n').value=r.n||'';showNote(!!r.n);g('c').value=n0(tx?r.cash:bnet(r));
       if(tx){g('x').value=r.tax?n0(r.tax):'';g('h').value=r.hi?n0(r.hi):''}
-      g('t').textContent='編輯'+c.t;g('s').textContent='更新';g('k').hidden=false;calcB();window.scrollTo({top:0,behavior:'smooth'})}});
+      g('t').textContent='編輯'+c.t;g('s').textContent='更新';g('k').hidden=false;calcB();updTy(p);render();window.scrollTo({top:0,behavior:'smooth'})}});
   RESET[p]=reset;reset()}
 $('eb').innerHTML=entryForm(CF.b);$('ed').innerHTML=entryForm(CF.d);wire(CF.b);wire(CF.d);
 
@@ -465,8 +492,8 @@ function entryHTML(c,yy,ro){const mg=!!S._m;ro=ro||mg;const L=S[c.key].filter(b=
   if(!L.length)return ro?'':`<div class="panel empty">${yy==='all'?'':yy+' 年'}還沒有${c.h}紀錄。${c.key==='bonus'&&!S.bonus.length?'':''}</div>`;
   const by={},tx=!c.notax,src=c.key==='bonus'?'bonus':'div';L.forEach(b=>by[b.type]=(by[b.type]||0)+bnet(b));const dupSet=ro?new Set():new Set(dupIds(L));
   return`<div class="panel"><h2>${yy==='all'?'全部':yy+' 年'}${c.h}　入帳 ${fmt(L.reduce((s,b)=>s+bnet(b),0))}</h2><div class="sub">${Object.entries(by).map(([k,v])=>pillOf(src,k)+' '+n0(v)).join('　')}</div>
-  ${dupSet.size?`<div class="warn">⚠ 發現 ${dupSet.size} 筆重複紀錄（內容完全相同，已用橘色標示）<button data-act="dedupe" data-y="${yy}">${pend==='dd'+c.key+yy?'再按一次確認清除':'清除重複'}</button></div>`:''}
-  <div class="items">${L.map(b=>`<div class="item${dupSet.has(b.id)?' dupr':''}"><div class="it-t">${mg?whoPill(b.who)+' ':''}${pillOf(src,b.type)}</div>
+  ${ro?'':'<div class="sub">點一下紀錄，才會出現「編輯」「刪除」。</div>'}${dupSet.size?`<div class="warn">⚠ 發現 ${dupSet.size} 筆重複紀錄（內容完全相同，已用橘色標示）<button data-act="dedupe" data-y="${yy}">${pend==='dd'+c.key+yy?'再按一次確認清除':'清除重複'}</button></div>`:''}
+  <div class="items">${L.map(b=>`<div class="item${dupSet.has(b.id)?' dupr':''}${openCard===b.id?' open':''}" data-cid="${b.id}"><div class="it-t">${mg?whoPill(b.who)+' ':''}${pillOf(src,b.type)}</div>
   <div class="it-m"><span>${b.ym}</span><span>入帳日 ${b.date||'—'}</span>${b.n?`<span>${esc(b.n)}</span>`:''}</div>
   ${tx&&(b.tax||b.hi)?`<div class="it-d">現金 ${n0(b.cash)}　代扣稅 ${n0(b.tax)}　補充保費 ${n0(b.hi)}</div>`:''}
   <div class="it-a">${n0(bnet(b))}</div>${ro?'':`<div class="it-b"><button data-act="edit" data-id="${b.id}">編輯</button><button data-act="del" data-id="${b.id}">${pend===b.id?'再按一次刪除':'刪除'}</button></div>`}</div>`).join('')}</div></div>`}
@@ -506,18 +533,23 @@ function render(){
   $('lp').innerHTML=(mg?'':raiseHTML())+groupsHTML(y=>mg?payMergeHTML(y):cardsHTML(y,false,false),paySum,'<div class="panel empty">還沒有月薪資紀錄。</div>');
   op.forEach(id=>{const d=document.querySelector('#lp details[data-id="'+id+'"]');if(d)d.open=true});
   $('lb').innerHTML=groupsHTML(y=>entryHTML(CF.b,y,false),entrySum(CF.b),entryHTML(CF.b,'all',false));$('ld').innerHTML=groupsHTML(y=>entryHTML(CF.d,y,false),entrySum(CF.d),entryHTML(CF.d,'all',false));$('lv').innerHTML=ovHTML();
-  rebuildSeg();renderSettings();if(tab==='tc')charts()}
+  rebuildSeg();renderSettings();renderDmgr();if(tab==='tc')charts()}
 function renderSettings(){const el=$('ls'),ae=document.activeElement;if(ae&&el.contains(ae)&&ae.tagName==='INPUT')return;
   const N=ALL.names;
   let h='';const who='';
-  const act=S.items.filter(i=>!i.off),off=S.items.filter(i=>i.off);
-  h+=`<div class="panel"><h2>股息項目${who}</h2><div class="sub">可改顏色與名稱，代號不能改。賣掉不再記錄的項目，按「移除」就會從選項消失，歷史紀錄與圖表都會保留。要新增代號，請到「股息與獎金」頁。</div>`+act.map(i=>`<div class="mrow"><input type="color" data-ik="${esc(i.code)}" value="${i.color}" aria-label="顏色"><b>${esc(i.code)}</b><input data-in="${esc(i.code)}" value="${esc(i.name)}" aria-label="名稱"><button data-ioff="${esc(i.code)}">移除</button></div>`).join('')+'</div>';
-  if(off.length)h+=`<div class="panel"><h2>已移除的項目</h2><div class="sub">不會出現在選項裡；有紀錄的歷史資料仍然保留。</div>`+off.map(i=>`<div class="mrow"><span class="dot" style="--pc:${esc(i.color)}"></span><b>${esc(i.code)}</b><span class="mute" style="flex:1">${esc(i.name)}</span><button data-ion="${esc(i.code)}">恢復</button><button data-idel="${esc(i.code)}">${pend==='i'+i.code?'再按一次刪除':'刪除'}</button></div>`).join('')+'</div>';
+  h+=`<div class="panel"><h2>股息項目${who}</h2><div class="sub">用 ▲▼ 調整順序（下拉選單、總覽、圖表都照這個順序），可改顏色與名稱；賣掉不再記錄的按「移除」，歷史紀錄會保留。新增代號請到「股息與獎金」頁。</div>${pickHTML()}<div style="margin-top:10px">${itemsMgrHTML()}</div></div>`;
   h+=`<div class="panel"><h2>獎金類型${who}</h2><div class="sub">端午、中秋、年終是預設，只能改顏色；其他類型可以自己新增、改名、刪除。</div>`+S.bt.map(i=>{const d=DEFBT.includes(i.code);return`<div class="mrow"><input type="color" data-bk="${esc(i.code)}" value="${i.color}" aria-label="顏色">${d?`<b>${ICON[i.code]||''} ${esc(i.code)}</b><span class="mute">預設</span>`:`<input data-bn="${esc(i.code)}" value="${esc(i.code)}" aria-label="名稱"><button data-bdel="${esc(i.code)}">${pend==='b'+i.code?'再按一次刪除':'刪除'}</button>`}</div>`}).join('')+
   `<div class="mrow"><input type="color" id="bnewc" value="${nextColor('bt')}" aria-label="新類型顏色"><input id="bnew" placeholder="新類型名稱，如 績效獎金"><button id="badd" class="main">新增</button></div></div><div class="msg" id="smsg" role="status"></div>`;
   el.innerHTML=h}
-const msgS=t=>{const m=$('smsg');if(m)m.textContent=t};
-$('ls').addEventListener('change',e=>{const t=e.target,d=t.dataset;
+const msgS=t=>{const m=$('smsg');if(m&&!$('ts').hidden)m.textContent=t;else toast(t)};
+function itemsMgrHTML(){const act=S.items.filter(i=>!i.off),off=S.items.filter(i=>i.off);
+  let h=act.map((i,n)=>`<div class="mrow"><span class="mv"><button data-iup="${esc(i.code)}" aria-label="上移"${n?'':' disabled'}>▲</button><button data-idn="${esc(i.code)}" aria-label="下移"${n<act.length-1?'':' disabled'}>▼</button></span><input type="color" data-ik="${esc(i.code)}" value="${i.color}" aria-label="顏色"><b>${esc(i.code)}</b><input data-in="${esc(i.code)}" value="${esc(i.name)}" aria-label="名稱"><button data-ioff="${esc(i.code)}">移除</button></div>`).join('');
+  if(off.length)h+=`<div class="sub" style="margin-top:12px">已移除（歷史紀錄保留）</div>`+off.map(i=>`<div class="mrow"><span class="dot" style="--pc:${esc(i.color)}"></span><b>${esc(i.code)}</b><span class="mute" style="flex:1">${esc(i.name)}</span><button data-ion="${esc(i.code)}">恢復</button><button data-idel="${esc(i.code)}">${pend==='i'+i.code?'再按一次刪除':'刪除'}</button></div>`).join('');
+  return h}
+function renderDmgr(){const el=$('dmgr');if(!el||el.hidden)return;const ae=document.activeElement;if(ae&&el.contains(ae)&&ae.tagName==='INPUT')return;
+  el.innerHTML=pickHTML()+'<div class="sub" style="margin:8px 0">用 ▲▼ 調整順序（下拉選單、總覽、圖表都照這個順序），可改顏色與名稱；賣掉的按「移除」。</div>'+itemsMgrHTML()}
+const renderMgr=()=>{renderSettings();renderDmgr()};
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!t.closest||!t.closest('#ls,#dmgr'))return;
   if(t.id==='sdual')return setDual(t.checked);
   if(t.id==='sn1'||t.id==='sn2'){const k=t.id==='sn1'?'p1':'p2';ALL.names[k]=t.value.trim()||(k==='p1'?'我':'太太');persist();return render()}
   if(d.ik){itOf(d.ik).color=t.value;persist();return render()}
@@ -526,8 +558,10 @@ $('ls').addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(d.bn){const it=S.bt.find(i=>i.code===d.bn),nv=t.value.trim();
     if(!nv||nv==='其他'||S.bt.some(i=>i!==it&&i.code===nv)){msgS('名稱不可空白、不可重複，也不能叫「其他」。');t.value=it.code;return}
     S.bonus.forEach(x=>{if(x.type===it.code)x.type=nv});it.code=nv;persist();render()}});
-$('ls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  const twice=(key,fn)=>{if(pend===key){pend=null;fn();persist();render()}else{pend=key;renderSettings();setTimeout(()=>{if(pend===key){pend=null;renderSettings()}},3000)}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!b.closest('#ls,#dmgr'))return;const d=b.dataset;
+  const twice=(key,fn)=>{if(pend===key){pend=null;fn();persist();render()}else{pend=key;renderMgr();setTimeout(()=>{if(pend===key){pend=null;renderMgr()}},3000)}};
+  if(d.pm){setPick(d.pm);return}
+  if(d.iup||d.idn){const code=d.iup||d.idn,dir=d.iup?-1:1,A=S.items,i=A.findIndex(x=>x.code===code);let j=i+dir;while(j>=0&&j<A.length&&A[j].off)j+=dir;if(i>=0&&j>=0&&j<A.length){[A[i],A[j]]=[A[j],A[i]];persist();render()}return}
   if(d.ioff){const it=itOf(d.ioff);if(it){it.off=true;persist();render();toast('已移除「'+dtext(d.ioff)+'」，歷史紀錄仍保留',()=>{delete it.off;persist();render()})}return}
   if(d.ion){const it=itOf(d.ion);if(it){delete it.off;persist();render()}return}
   if(d.idel){const n=S.div.filter(x=>x.type===d.idel).length;if(n)return msgS('「'+d.idel+'」還有 '+n+' 筆紀錄在使用，請先修改或刪除那些紀錄。');twice('i'+d.idel,()=>{S.items=S.items.filter(i=>i.code!==d.idel)})}
