@@ -201,7 +201,7 @@ button[data-act=del],button[data-idel],button[data-bdel]{color:var(--bad);border
 <section id="tb" hidden><div class="panel" id="eb"></div><div id="lb"></div></section>
 <section id="td" hidden><div class="panel" id="ed"></div><div id="ld"></div></section>
 <section id="tv" hidden><div id="lv"></div></section>
-<section id="ts" hidden><div class="panel" id="dmgmt"><h2>資料管理<small style="font-weight:400;color:var(--mute);font-size:12px">　版本 v14</small></h2><div class="sub">匯出報表是一份可以離線閱讀的 HTML；備份與匯入用來搬移或救回資料。</div><div class="dmb"><button id="xh">匯出報表 HTML</button><button id="xj">備份（JSON）</button><button id="xi">匯入備份</button><input id="imp" type="file" accept=".json" hidden></div>
+<section id="ts" hidden><div class="panel" id="dmgmt"><h2>資料管理<small style="font-weight:400;color:var(--mute);font-size:12px">　版本 v16</small></h2><div class="sub">匯出報表是一份可以離線閱讀的 HTML；備份與匯入用來搬移或救回資料。</div><div class="dmb"><button id="xh">匯出報表 HTML</button><button id="xj">備份（JSON）</button><button id="xi">匯入備份</button><input id="imp" type="file" accept=".json" hidden></div>
 <h3 class="h3">用文字搬資料（不用傳檔案）</h3>
 <div class="sub">電腦上按「產生備份文字」→ 複製後貼到 LINE（傳給自己或存到 Keep）→ 手機上複製那段文字，貼進下面的框，按「從文字匯入」。匯入是合併，不會蓋掉現有資料。</div>
 <div class="dmb"><button id="t1" class="main">產生備份文字</button></div>
@@ -239,7 +239,7 @@ const LK='income-tracker-v3',E0=()=>({pay:[],bonus:[],div:[],items:[],bt:[]});
 const DEF_ITEMS=[{code:'0050',name:'元大台灣50',color:'#8447C9'},{code:'0056',name:'元大高股息',color:'#E0359B'},{code:'00919',name:'群益台灣精選高息',color:'#E8590C'},{code:'Amway',name:'安麗 Amway',color:'#2F6FDE'}];
 const DEF_BT=[{code:'端午',name:'端午',color:'#3F9B3A'},{code:'中秋',name:'中秋',color:'#D99A00'},{code:'年終',name:'年終',color:'#D2362D'}],DEFBT=['端午','中秋','年終'];
 function fixS(o){o=Object.assign(E0(),o);if(!o.items||!o.items.length)o.items=DEF_ITEMS.map(x=>({...x}));if(!o.bt||!o.bt.length)o.bt=DEF_BT.map(x=>({...x}));o.div.forEach(x=>{if(x.type==='安麗獎金')x.type='Amway'});return o}
-function fixAll(d){d=d||{};const nm=Object.assign({p1:'我',p2:'太太'},d.names||{});
+function fixAll(d){d=JSON.parse(JSON.stringify(d||{}));const nm=Object.assign({p1:'我',p2:'太太'},d.names||{});
   return d.p1?{p1:fixS(d.p1),p2:fixS(d.p2||{}),names:nm,dual:false}:{p1:fixS(d),p2:fixS({}),names:nm,dual:false}}
 function loadLocal(){for(const k of [LK,'income-tracker-v2']){try{const s=localStorage.getItem(k);if(s)return JSON.parse(s)}catch(e){}}return {}}
 let ALL=fixAll(loadLocal()),VW='p1',S;
@@ -377,7 +377,7 @@ const nextColor=w=>{const used=[...S.items.map(i=>i.color),...S.bt.map(i=>i.colo
 const pillOf=(src,t)=>src==='bonus'?`<span class="pill" style="--pc:${tcol(t)}">${ICON[t]?ICON[t]+' ':''}${esc(t)}</span>`:`<span class="pill" style="--pc:${icol(t)}">${esc(dtext(t))}</span>`;
 const gT=p=>document.querySelector('input[name="'+p+'ty"]:checked').value,sT=(p,v)=>{const r=document.querySelector('input[name="'+p+'ty"][value="'+v+'"]');if(r)r.checked=true};
 let dEdit=false;
-const segHTML=(c,sel)=>{let ts=c.types();if(sel&&!ts.includes(sel)&&(itOf(sel)||S.bt.some(i=>i.code===sel)))ts=ts.concat(sel);if(!sel||!ts.includes(sel))sel=ts[0];return ts.map(t=>`<label style="--pc:${c.p==='b'?tcol(t):icol(t)}"><input type="radio" name="${c.p}ty" value="${esc(t)}"${t===sel?' checked':''}><span>${c.p==='b'?(ICON[t]?ICON[t]+' ':'')+esc(t):esc(dtext(t))}${c.p==='d'&&dEdit&&itOf(t)?`<b class="x" data-arch="${esc(t)}" title="移除這個項目">✕</b>`:''}</span></label>`).join('')};
+const segHTML=(c,sel)=>{let ts=c.types();if(sel&&st[c.p]&&!ts.includes(sel)&&(itOf(sel)||S.bt.some(i=>i.code===sel)))ts=ts.concat(sel);if(!sel||!ts.includes(sel))sel=ts[0];return ts.map(t=>`<label style="--pc:${c.p==='b'?tcol(t):icol(t)}"><input type="radio" name="${c.p}ty" value="${esc(t)}"${t===sel?' checked':''}><span>${c.p==='b'?(ICON[t]?ICON[t]+' ':'')+esc(t):esc(dtext(t))}${c.p==='d'&&dEdit&&itOf(t)?`<b class="x" data-arch="${esc(t)}" title="移除這個項目">✕</b>`:''}</span></label>`).join('')};
 function rebuildSeg(){['b','d'].forEach(p=>{const el=$(p+'seg');if(!el)return;const r=document.querySelector('input[name="'+p+'ty"]:checked');el.innerHTML=segHTML(CF[p],r&&r.value)})}
 const entryForm=c=>{const p=c.p,A='class="amt" inputmode="decimal" autocomplete="off"';return`<h2 id="${p}t">新增${c.t}</h2>
 <div class="seg" id="${p}seg" role="radiogroup" aria-label="類型">${segHTML(c)}</div>
@@ -415,7 +415,7 @@ function wire(c){const p=c.p,g=i=>$(p+i),tx=!c.notax;
     $('dok').onclick=addItem;
     ['dcode','dname'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();addItem()}}));
     $('dseg').addEventListener('click',e=>{const x=e.target.closest('[data-arch]');if(!x)return;e.preventDefault();e.stopPropagation();
-      const code=x.dataset.arch,it=ALL[VW].items.find(i=>i.code===code);if(!it)return;it.off=true;persist();render();
+      const code=x.dataset.arch,it=ALL[VW].items.find(i=>i.code===code);if(!it)return;if(st.d&&gT('d')===code){toast('正在編輯這個項目的紀錄，請先儲存或取消編輯，再移除它');return}it.off=true;persist();render();
       toast('已移除「'+dtext(code)+'」，歷史紀錄仍保留',()=>{delete it.off;persist();render()})});
   }
   const reset=()=>{st[p]=null;['m','d','n','c'].concat(tx?['x','h']:[]).forEach(i=>g(i).value='');g('d').dataset.auto='';g('d').classList.remove('auto');g('d').min='';g('d').max='';sT(p,c.types()[0]);g('t').textContent='新增'+c.t;g('s').textContent='儲存';g('k').hidden=true;calcB()};
