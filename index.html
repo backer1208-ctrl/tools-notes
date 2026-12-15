@@ -94,6 +94,11 @@ dd.in{color:var(--in)}dd.out{color:var(--bad)}dt.tot,dd.tot{border-top:1px dashe
 .seg .x{margin-left:8px;font-weight:700;opacity:.85}
 .newit{gap:8px}.newit input[type=color]{width:44px;height:38px;padding:2px;flex:none}
 #dname{width:210px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin:2px 0 10px}
+.chip{border:1px solid var(--line);border-left:5px solid var(--pc);border-radius:10px;padding:6px 10px;background:var(--panel)}
+.chip small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
+.chip b{display:block;font-size:17px}
+#modesw{margin:0}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pick{position:relative;flex:1 1 100%}
 .pick .pdot{position:absolute;left:14px;top:50%;width:14px;height:14px;border-radius:50%;background:var(--pc);transform:translateY(-50%);pointer-events:none}
@@ -184,6 +189,7 @@ button[data-act=del],button[data-idel],button[data-bdel]{color:var(--bad);border
 <body>
 <div class="wrap">
 <header><div><h1>收入紀錄器</h1><div id="sync" class="mute" style="font-size:12px">連線中…</div></div>
+<div class="sw" id="modesw"><button data-mode="view">👁 閱覽</button><button data-mode="edit">✎ 輸入</button></div>
 <div class="yn"><button id="yp" title="較舊一年" aria-label="較舊一年">◀</button><select id="year" aria-label="年度"></select><button id="yn" title="較新一年" aria-label="較新一年">▶</button></div></header>
 <nav class="tabs" id="tabs"><button data-tab="tp" class="on"><i>🧾</i><span>月薪資</span></button><button data-tab="tb"><i>🎁</i><span>獎金</span></button><button data-tab="td"><i>📈</i><span>股息</span></button><button data-tab="tv"><i>🗂️</i><span>總覽</span></button><button data-tab="tc"><i>📊</i><span>圖表</span></button><button data-tab="ts"><i>⚙️</i><span>設定</span></button></nav>
 
@@ -210,7 +216,7 @@ button[data-act=del],button[data-idel],button[data-bdel]{color:var(--bad);border
 <section id="tb" hidden><div class="panel" id="eb"></div><div id="lb"></div></section>
 <section id="td" hidden><div class="panel" id="ed"></div><div id="ld"></div></section>
 <section id="tv" hidden><div id="lv"></div></section>
-<section id="ts" hidden><div class="panel" id="dmgmt"><h2>資料管理<small style="font-weight:400;color:var(--mute);font-size:12px">　版本 v17</small></h2><div class="sub">匯出報表是一份可以離線閱讀的 HTML；備份與匯入用來搬移或救回資料。</div><div class="dmb"><button id="xh">匯出報表 HTML</button><button id="xj">備份（JSON）</button><button id="xi">匯入備份</button><input id="imp" type="file" accept=".json" hidden></div>
+<section id="ts" hidden><div class="panel" id="dmgmt"><h2>資料管理<small style="font-weight:400;color:var(--mute);font-size:12px">　版本 v18</small></h2><div class="sub">匯出報表是一份可以離線閱讀的 HTML；備份與匯入用來搬移或救回資料。</div><div class="dmb"><button id="xh">匯出報表 HTML</button><button id="xj">備份（JSON）</button><button id="xi">匯入備份</button><input id="imp" type="file" accept=".json" hidden></div>
 <h3 class="h3">用文字搬資料（不用傳檔案）</h3>
 <div class="sub">電腦上按「產生備份文字」→ 複製後貼到 LINE（傳給自己或存到 Keep）→ 手機上複製那段文字，貼進下面的框，按「從文字匯入」。匯入是合併，不會蓋掉現有資料。</div>
 <div class="dmb"><button id="t1" class="main">產生備份文字</button></div>
@@ -272,6 +278,9 @@ d:{p:'d',key:'div',t:'股息／獎金',types:()=>S.items.filter(i=>!i.off).map(i
 let tab='tp',year=String(new Date().getFullYear()),yInit=false,rows=preset(),pe=null,pend=null;
 const st={b:null,d:null},RESET={},openY=new Set(),LASTK='income-last';
 let openCard=null;
+let VIEWMODE=(()=>{try{const v=localStorage.getItem('income-mode');if(v==='view'||v==='edit')return v}catch(e){}return window.innerWidth<=760?'view':'edit'})();
+const setMode=m=>{VIEWMODE=m;try{localStorage.setItem('income-mode',m)}catch(e){}openCard=null;render()};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#modesw button');if(b)setMode(b.dataset.mode)});
 let LAST={};try{LAST=JSON.parse(localStorage.getItem(LASTK)||'{}')}catch(e){}
 const setLast=id=>{LAST[VW]=id;try{localStorage.setItem(LASTK,JSON.stringify(LAST))}catch(e){}};
 const srcRec=()=>S.pay.find(r=>r.id===LAST[VW])||latest();
@@ -491,7 +500,7 @@ function dupIds(L){const seen=new Set(),out=[];L.forEach(b=>{const k=sig(b);if(s
 function entryHTML(c,yy,ro){const mg=!!S._m;ro=ro||mg;const L=S[c.key].filter(b=>yy==='all'||b.ym.startsWith(yy)).sort((a,b)=>(b.ym+(b.date||'')).localeCompare(a.ym+(a.date||'')));
   if(!L.length)return ro?'':`<div class="panel empty">${yy==='all'?'':yy+' 年'}還沒有${c.h}紀錄。${c.key==='bonus'&&!S.bonus.length?'':''}</div>`;
   const by={},tx=!c.notax,src=c.key==='bonus'?'bonus':'div';L.forEach(b=>by[b.type]=(by[b.type]||0)+bnet(b));const dupSet=ro?new Set():new Set(dupIds(L));
-  return`<div class="panel"><h2>${yy==='all'?'全部':yy+' 年'}${c.h}　入帳 ${fmt(L.reduce((s,b)=>s+bnet(b),0))}</h2><div class="sub">${Object.entries(by).map(([k,v])=>pillOf(src,k)+' '+n0(v)).join('　')}</div>
+  return`<div class="panel"><h2>${yy==='all'?'全部':yy+' 年'}${c.h}　入帳 ${fmt(L.reduce((s,b)=>s+bnet(b),0))}</h2><div class="chips">${Object.entries(by).sort((a,b)=>{const A=src==='bonus'?S.bt.map(i=>i.code):S.items.map(i=>i.code),o=k=>{const i=A.indexOf(k);return i<0?99:i};return o(a[0])-o(b[0])}).map(([k,v])=>`<div class="chip" style="--pc:${src==='bonus'?tcol(k):icol(k)}"><small>${src==='bonus'?(ICON[k]?ICON[k]+' ':'')+esc(k):esc(dtext(k))}</small><b>${n0(v)}</b></div>`).join('')}</div>
   ${ro?'':'<div class="sub">點一下紀錄，才會出現「編輯」「刪除」。</div>'}${dupSet.size?`<div class="warn">⚠ 發現 ${dupSet.size} 筆重複紀錄（內容完全相同，已用橘色標示）<button data-act="dedupe" data-y="${yy}">${pend==='dd'+c.key+yy?'再按一次確認清除':'清除重複'}</button></div>`:''}
   <div class="items">${L.map(b=>`<div class="item${dupSet.has(b.id)?' dupr':''}${openCard===b.id?' open':''}" data-cid="${b.id}"><div class="it-t">${mg?whoPill(b.who)+' ':''}${pillOf(src,b.type)}</div>
   <div class="it-m"><span>${b.ym}</span><span>入帳日 ${b.date||'—'}</span>${b.n?`<span>${esc(b.n)}</span>`:''}</div>
@@ -521,18 +530,18 @@ function ovHTML(){const used=S.items.filter(i=>S.div.some(x=>x.type===i.code)),b
   <div class="sub" style="margin-top:8px">年度總入帳 ＝ 月薪實發加總 ＋ 三節獎金入帳 ＋ 股息與獎金入帳。稅金含薪資所得稅與各項代扣稅；勞健保含勞保費、健保費與各項補充保費（月薪減項請用「所得稅、勞保費、健保費」這幾個名稱才會被統計）。</div></div>`}
 function yearList(){return[...new Set(allYears().concat(year==='all'?[]:[year]))].sort().reverse()}
 function groupsHTML(body,sum,empty){const ys=yearList();if(!ys.length)return empty;
-  return`<div class="yctl"><button data-yall="open">全部展開</button><button data-yall="close">全部收合</button></div>`+ys.map(y=>`<details class="yg" data-y="${y}"${openY.has(y)?' open':''}><summary><span class="t">${y} 年</span>${sum(y)}</summary><div class="ybody">${body(y)}</div></details>`).join('')}
+  return`<div class="yctl"><button data-yall="open">全部展開</button><button data-yall="close">全部收合</button></div>`+ys.map(y=>`<details class="yg" data-y="${y}"${openY.has(y)?' open':''}><summary><span class="t">${y} 年</span>${sum(y)}</summary><div class="ybody">${body(y)||'<div class="empty" style="padding:12px 0">這一年沒有紀錄</div>'}</div></details>`).join('')}
 const paySum=y=>{const L=S.pay.filter(r=>r.month.startsWith(y));return`<span class="mute">${new Set(L.map(r=>r.month)).size} 個月</span><span class="net">${fmt(L.reduce((a,r)=>a+net(r),0))}</span>`};
 const entrySum=c=>y=>{const L=S[c.key].filter(b=>b.ym.startsWith(y));return`<span class="mute">${L.length} 筆</span><span class="net">${fmt(L.reduce((a,b)=>a+bnet(b),0))}</span>`};
 function render(){
   const dy=allYears();if(!yInit&&dy.length){yInit=true;if(!dy.includes(year))year=dy[0];openY.add(year)}
   const cur=new Date().getFullYear(),nums=dy.map(Number).concat(cur,year==='all'?[]:[+year]).filter(Number.isFinite),lo=Math.min(...nums),hi=Math.max(...nums),ys=[];for(let y=hi;y>=lo;y--)ys.push(String(y));
   $('year').innerHTML='<option value="all"'+(year==='all'?' selected':'')+'>全部年度</option>'+ys.map(y=>`<option ${y===year?'selected':''}>${y}</option>`).join('');
-  const mg=false;
+  const mg=false,vm=VIEWMODE==='view';['ep','eb','ed'].forEach(id=>$(id).hidden=vm);document.querySelectorAll('#modesw button').forEach(b=>b.classList.toggle('on',b.dataset.mode===VIEWMODE));
   const op=[...document.querySelectorAll('#lp details[data-id][open]')].map(d=>d.dataset.id);
-  $('lp').innerHTML=(mg?'':raiseHTML())+groupsHTML(y=>mg?payMergeHTML(y):cardsHTML(y,false,false),paySum,'<div class="panel empty">還沒有月薪資紀錄。</div>');
+  {const gp=groupsHTML(y=>cardsHTML(y,false,vm),paySum,'<div class="panel empty">還沒有月薪資紀錄。</div>');$('lp').innerHTML=vm?gp+raiseHTML():raiseHTML()+gp}
   op.forEach(id=>{const d=document.querySelector('#lp details[data-id="'+id+'"]');if(d)d.open=true});
-  $('lb').innerHTML=groupsHTML(y=>entryHTML(CF.b,y,false),entrySum(CF.b),entryHTML(CF.b,'all',false));$('ld').innerHTML=groupsHTML(y=>entryHTML(CF.d,y,false),entrySum(CF.d),entryHTML(CF.d,'all',false));$('lv').innerHTML=ovHTML();
+  $('lb').innerHTML=groupsHTML(y=>entryHTML(CF.b,y,vm),entrySum(CF.b),entryHTML(CF.b,'all',false));$('ld').innerHTML=groupsHTML(y=>entryHTML(CF.d,y,vm),entrySum(CF.d),entryHTML(CF.d,'all',false));$('lv').innerHTML=ovHTML();
   rebuildSeg();renderSettings();renderDmgr();if(tab==='tc')charts()}
 function renderSettings(){const el=$('ls'),ae=document.activeElement;if(ae&&el.contains(ae)&&ae.tagName==='INPUT')return;
   const N=ALL.names;
