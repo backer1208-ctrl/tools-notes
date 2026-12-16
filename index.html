@@ -99,6 +99,8 @@ dd.in{color:var(--in)}dd.out{color:var(--bad)}dt.tot,dd.tot{border-top:1px dashe
 .chip small{display:block;color:var(--mute);font-size:12px;line-height:1.35}
 .chip b{display:block;font-size:17px}
 #modesw{margin:0}
+.brand{display:flex;gap:10px;align-items:center}.logo{width:44px;height:44px;border-radius:12px;flex:none}
+.logoprev{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.logoprev img{width:64px;height:64px;border-radius:14px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pick{position:relative;flex:1 1 100%}
 .pick .pdot{position:absolute;left:14px;top:50%;width:14px;height:14px;border-radius:50%;background:var(--pc);transform:translateY(-50%);pointer-events:none}
@@ -188,7 +190,7 @@ button[data-act=del],button[data-idel],button[data-bdel]{color:var(--bad);border
 </head>
 <body>
 <div class="wrap">
-<header><div><h1>收入紀錄器</h1><div id="sync" class="mute" style="font-size:12px">連線中…</div></div>
+<header><div class="brand"><img id="logo" class="logo" alt="" width="44" height="44" hidden><div><h1>收入紀錄器</h1><div id="sync" class="mute" style="font-size:12px">連線中…</div></div></div>
 <div class="sw" id="modesw"><button data-mode="view">👁 閱覽</button><button data-mode="edit">✎ 輸入</button></div>
 <div class="yn"><button id="yp" title="較舊一年" aria-label="較舊一年">◀</button><select id="year" aria-label="年度"></select><button id="yn" title="較新一年" aria-label="較新一年">▶</button></div></header>
 <nav class="tabs" id="tabs"><button data-tab="tp" class="on"><i>🧾</i><span>月薪資</span></button><button data-tab="tb"><i>🎁</i><span>獎金</span></button><button data-tab="td"><i>📈</i><span>股息</span></button><button data-tab="tv"><i>🗂️</i><span>總覽</span></button><button data-tab="tc"><i>📊</i><span>圖表</span></button><button data-tab="ts"><i>⚙️</i><span>設定</span></button></nav>
@@ -216,14 +218,20 @@ button[data-act=del],button[data-idel],button[data-bdel]{color:var(--bad);border
 <section id="tb" hidden><div class="panel" id="eb"></div><div id="lb"></div></section>
 <section id="td" hidden><div class="panel" id="ed"></div><div id="ld"></div></section>
 <section id="tv" hidden><div id="lv"></div></section>
-<section id="ts" hidden><div class="panel" id="dmgmt"><h2>資料管理<small style="font-weight:400;color:var(--mute);font-size:12px">　版本 v18</small></h2><div class="sub">匯出報表是一份可以離線閱讀的 HTML；備份與匯入用來搬移或救回資料。</div><div class="dmb"><button id="xh">匯出報表 HTML</button><button id="xj">備份（JSON）</button><button id="xi">匯入備份</button><input id="imp" type="file" accept=".json" hidden></div>
+<section id="ts" hidden><div class="panel" id="dmgmt"><h2>資料管理<small style="font-weight:400;color:var(--mute);font-size:12px">　版本 v20</small></h2><div class="sub">匯出報表是一份可以離線閱讀的 HTML；備份與匯入用來搬移或救回資料。</div><div class="dmb"><button id="xh">匯出報表 HTML</button><button id="xj">備份（JSON）</button><button id="xi">匯入備份</button><input id="imp" type="file" accept=".json" hidden></div>
 <h3 class="h3">用文字搬資料（不用傳檔案）</h3>
 <div class="sub">電腦上按「產生備份文字」→ 複製後貼到 LINE（傳給自己或存到 Keep）→ 手機上複製那段文字，貼進下面的框，按「從文字匯入」。匯入是合併，不會蓋掉現有資料。</div>
 <div class="dmb"><button id="t1" class="main">產生備份文字</button></div>
 <div id="tparts" class="dmb" style="margin-top:8px"></div>
 <textarea id="txa" rows="5" placeholder="產生的備份文字會出現在這裡；要匯入時，把文字貼在這裡"></textarea>
 <div class="dmb" style="margin-top:8px"><button id="t3">從文字匯入</button></div>
-<div class="sub" id="txm" style="margin-top:8px"></div></div><div id="ls"></div></section>
+<div class="sub" id="txm" style="margin-top:8px"></div></div><div class="panel" id="logopanel"><h2>標誌圖片</h2>
+<div class="logoprev"><img id="logoprev" class="logo" alt="" width="64" height="64" hidden>
+<div class="dmb"><button id="logopick" class="main">選擇圖片</button><button id="logodef">恢復預設</button><button id="logorm">不顯示</button></div></div>
+<input id="logofile" type="file" accept="image/*" hidden>
+<div class="sub" style="margin-top:8px">從相簿或檔案挑一張圖，會自動裁成正方形，顯示在左上角。圖片只存在你的資料裡（雲端版會跟著同步到手機），不會放進程式碼。</div>
+<div class="sub" id="logomsg"></div></div>
+<div id="ls"></div></section>
 <section id="tc" hidden><div class="panel">
 <div class="sw" id="gsw"><button data-g="y" class="on">按年（年薪）</button><button data-g="m">按月（月薪）</button></div>
 <div class="sw" id="vsw"><button data-v="stack" class="on">堆疊長條</button><button data-v="tree">樹狀圖</button><button data-v="donut">占比圓環</button></div>
@@ -255,7 +263,7 @@ const DEF_ITEMS=[{code:'0050',name:'元大台灣50',color:'#8447C9'},{code:'0056
 const DEF_BT=[{code:'端午',name:'端午',color:'#3F9B3A'},{code:'中秋',name:'中秋',color:'#D99A00'},{code:'年終',name:'年終',color:'#D2362D'}],DEFBT=['端午','中秋','年終'];
 function fixS(o){o=Object.assign(E0(),o);if(!o.items||!o.items.length)o.items=DEF_ITEMS.map(x=>({...x}));if(!o.bt||!o.bt.length)o.bt=DEF_BT.map(x=>({...x}));o.div.forEach(x=>{if(x.type==='安麗獎金')x.type='Amway'});return o}
 function fixAll(d){d=JSON.parse(JSON.stringify(d||{}));const nm=Object.assign({p1:'我',p2:'太太'},d.names||{});
-  return d.p1?{p1:fixS(d.p1),p2:fixS(d.p2||{}),names:nm,dual:false}:{p1:fixS(d),p2:fixS({}),names:nm,dual:false}}
+  return d.p1?{p1:fixS(d.p1),p2:fixS(d.p2||{}),names:nm,dual:false,logo:typeof d.logo==='string'?d.logo:''}:{p1:fixS(d),p2:fixS({}),names:nm,dual:false,logo:typeof d.logo==='string'?d.logo:''}}
 function loadLocal(){for(const k of [LK,'income-tracker-v2']){try{const s=localStorage.getItem(k);if(s)return JSON.parse(s)}catch(e){}}return {}}
 let ALL=fixAll(loadLocal()),VW='p1',S;
 try{VW=localStorage.getItem('income-view')||'p1'}catch(e){}
@@ -278,6 +286,8 @@ d:{p:'d',key:'div',t:'股息／獎金',types:()=>S.items.filter(i=>!i.off).map(i
 let tab='tp',year=String(new Date().getFullYear()),yInit=false,rows=preset(),pe=null,pend=null;
 const st={b:null,d:null},RESET={},openY=new Set(),LASTK='income-last';
 let openCard=null;
+const DEFLOGO=document.getElementById('logo').getAttribute('src')||'';
+function showLogo(){const v=ALL.logo,src=v==='none'?'':(v||DEFLOGO);['logo','logoprev'].forEach(id=>{const el=document.getElementById(id);if(!el)return;if(src){if(el.getAttribute('src')!==src)el.src=src;el.hidden=false}else el.hidden=true})}
 let VIEWMODE=(()=>{try{const v=localStorage.getItem('income-mode');if(v==='view'||v==='edit')return v}catch(e){}return window.innerWidth<=760?'view':'edit'})();
 const setMode=m=>{VIEWMODE=m;try{localStorage.setItem('income-mode',m)}catch(e){}openCard=null;render()};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#modesw button');if(b)setMode(b.dataset.mode)});
@@ -296,7 +306,7 @@ function persist(){try{localStorage.setItem(LK,JSON.stringify(ALL))}catch(e){}se
 function pushDb(){if(!ref)return;clearTimeout(syncTimer);const my=++pv;setSync('同步中…');
   syncTimer=setTimeout(()=>ref.set(JSON.parse(JSON.stringify(ALL))).then(()=>{if(my===pv)setDirty(false);setSync('✓ 已同步')},e=>setSync('✗ 同步失敗，資料先存在本機，連線後會再試')),400)}
 function unionAll(R,L){const U=fixAll(R);['p1','p2'].forEach(k=>{['pay','bonus','div'].forEach(t=>L[k][t].forEach(x=>{if(!U[k][t].some(y=>y.id===x.id))U[k][t].push(x)}));
-  L[k].items.forEach(x=>{if(!U[k].items.some(y=>y.code===x.code))U[k].items.push(x)});L[k].bt.forEach(x=>{if(!U[k].bt.some(y=>y.code===x.code))U[k].bt.push(x)})});return U}
+  L[k].items.forEach(x=>{if(!U[k].items.some(y=>y.code===x.code))U[k].items.push(x)});L[k].bt.forEach(x=>{if(!U[k].bt.some(y=>y.code===x.code))U[k].bt.push(x)})});if(!U.logo&&L.logo)U.logo=L.logo;return U}
 (async()=>{
   const t=setTimeout(()=>setSync('連不上雲端，先顯示本機資料'),10000);
   try{
@@ -534,6 +544,7 @@ function groupsHTML(body,sum,empty){const ys=yearList();if(!ys.length)return emp
 const paySum=y=>{const L=S.pay.filter(r=>r.month.startsWith(y));return`<span class="mute">${new Set(L.map(r=>r.month)).size} 個月</span><span class="net">${fmt(L.reduce((a,r)=>a+net(r),0))}</span>`};
 const entrySum=c=>y=>{const L=S[c.key].filter(b=>b.ym.startsWith(y));return`<span class="mute">${L.length} 筆</span><span class="net">${fmt(L.reduce((a,b)=>a+bnet(b),0))}</span>`};
 function render(){
+  showLogo();
   const dy=allYears();if(!yInit&&dy.length){yInit=true;if(!dy.includes(year))year=dy[0];openY.add(year)}
   const cur=new Date().getFullYear(),nums=dy.map(Number).concat(cur,year==='all'?[]:[+year]).filter(Number.isFinite),lo=Math.min(...nums),hi=Math.max(...nums),ys=[];for(let y=hi;y>=lo;y--)ys.push(String(y));
   $('year').innerHTML='<option value="all"'+(year==='all'?' selected':'')+'>全部年度</option>'+ys.map(y=>`<option ${y===year?'selected':''}>${y}</option>`).join('');
@@ -665,6 +676,14 @@ $('xi').onclick=()=>$('imp').click();
 function importData(d){const A=fixAll(d);
   const into=(dst,src)=>{['pay','bonus','div'].forEach(t=>src[t].forEach(x=>{if(x&&x.id&&!dst[t].some(y=>y.id===x.id))dst[t].push(x)}));src.items.forEach(x=>{if(!dst.items.some(y=>y.code===x.code))dst.items.push(x)});src.bt.forEach(x=>{if(!dst.bt.some(y=>y.code===x.code))dst.bt.push(x)})};
   into(ALL.p1,A.p1);into(ALL.p2,A.p2);rebuildS();persist();render()}
+$('logopick').onclick=()=>$('logofile').click();
+$('logodef').onclick=()=>{ALL.logo='';persist();render();$('logomsg').textContent='已恢復預設。'};
+$('logorm').onclick=()=>{ALL.logo='none';persist();render();$('logomsg').textContent='已隱藏標誌。'};
+$('logofile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{try{const S=160,cv=document.createElement('canvas');cv.width=cv.height=S;const x=cv.getContext('2d'),m=Math.min(img.width,img.height);
+    x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);
+    ALL.logo=cv.toDataURL('image/jpeg',0.9);persist();render();$('logomsg').textContent='已更換。'}catch(err){$('logomsg').textContent='更換失敗：'+err.message}URL.revokeObjectURL(url)};
+  img.onerror=()=>{$('logomsg').textContent='這個檔案讀不出來，請換一張圖片。';URL.revokeObjectURL(url)};img.src=url};
 $('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{importData(JSON.parse(r.result));setSync('✓ 已匯入並合併')}catch(err){setSync('匯入失敗：檔案格式不正確')}};
   r.readAsText(f);e.target.value=''};
